@@ -662,6 +662,7 @@ export const kCrossrefAppendixDelim = "appendix-delim";
 export const kCrossrefChaptersAppendix = "chapters-appendix";
 export const kCrossrefChaptersAlpha = "chapters-alpha";
 export const kCrossrefChapterId = "chapter-id";
+export const kCrossrefEqRefParens = "eq-ref-parens";
 
 export const kGrid = "grid";
 export const kContentMode = "content-mode";

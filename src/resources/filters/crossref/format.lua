@@ -103,6 +103,10 @@ function refHyperlink()
   return crossrefOption("ref-hyperlink", true)
 end
 
+function eqRefParens()
+  return crossrefOption("eq-ref-parens", false)
+end
+
 function refNumberOption(type, entry)
 
   -- for sections just return the section levels

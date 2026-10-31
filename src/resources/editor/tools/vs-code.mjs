@@ -14546,6 +14546,12 @@ var init_yaml_intelligence_resources = __esm({
                         description: "Whether cross references should be hyper-linked."
                       }
                     },
+                    "eq-ref-parens": {
+                      boolean: {
+                        default: false,
+                        description: 'Whether references to equations should wrap the equation number in parentheses (e.g. "Equation (1)"). In LaTeX output, `\\eqref` is used.'
+                      }
+                    },
                     "appendix-title": {
                       string: {
                         description: "The title used for appendix."
@@ -23825,6 +23831,7 @@ var init_yaml_intelligence_resources = __esm({
         "The number scheme used for references.",
         "The number scheme used for sub references.",
         "Whether cross references should be hyper-linked.",
+        "Whether references to equations should wrap the equation number in\nparentheses (e.g.&nbsp;\u201CEquation (1)\u201D). In LaTeX output, <code>\\eqref</code>\nis used.",
         "The title used for appendix.",
         "The delimiter beween appendix number and title.",
         "Enables a hover popup for cross references that shows the item being\nreferenced.",
@@ -25823,12 +25830,12 @@ var init_yaml_intelligence_resources = __esm({
         mermaid: "%%"
       },
       "handlers/mermaid/schema.yml": {
-        _internalId: 221297,
+        _internalId: 221457,
         type: "object",
         description: "be an object",
         properties: {
           "mermaid-format": {
-            _internalId: 221289,
+            _internalId: 221449,
             type: "enum",
             enum: [
               "png",
@@ -25844,7 +25851,7 @@ var init_yaml_intelligence_resources = __esm({
             exhaustiveCompletions: true
           },
           theme: {
-            _internalId: 221296,
+            _internalId: 221456,
             type: "anyOf",
             anyOf: [
               {

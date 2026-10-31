@@ -24,6 +24,7 @@ import {
   kCrossrefChaptersAlpha,
   kCrossrefChaptersAppendix,
   kCrossrefChPrefix,
+  kCrossrefEqRefParens,
   kCrossrefLabels,
   kCrossrefSecPrefix,
   kOutputFile,
@@ -327,6 +328,8 @@ function formatCrossref(
       : language[kCrossrefSecPrefix];
     const crossref = prefix + " " + refNumber;
     return crossref;
+  } else if (type === "eq" && options[kCrossrefEqRefParens]) {
+    return `(${refNumber})`;
   } else {
     return refNumber;
   }

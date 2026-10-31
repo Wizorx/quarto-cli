@@ -1,0 +1,70 @@
+---
+title: Equation References With Parentheses
+crossref:
+  eq-ref-parens: true
+format:
+  html: default
+  typst:
+    keep-typ: true
+  pdf:
+    keep-tex: true
+  docx: default
+_quarto:
+  tests:
+    html:
+      ensureFileRegexMatches:
+        -
+          - "<a href=\"#eq-energy\" class=\"quarto-xref\">Equation&nbsp;\\(1\\)</a>"
+          - "<a href=\"#eq-energy\" class=\"quarto-xref\">Eq\\.&nbsp;\\(1\\)</a>"
+          - "<a href=\"#eq-energy\" class=\"quarto-xref\">\\(1\\)</a>"
+          # a labeled row of a multi-row equation
+          - "<a href=\"#eq-row\" class=\"quarto-xref\">Equation&nbsp;\\(2\\)</a>"
+        - []
+    pdf:
+      ensureLatexFileRegexMatches:
+        -
+          - "Equation~\\\\eqref\\{eq-energy\\}"
+          - "Eq\\.~\\\\eqref\\{eq-energy\\}"
+          - "prefix: \\\\eqref\\{eq-energy\\}"
+          - "Row: Equation~\\\\eqref\\{eq-row\\}"
+        -
+          - "\\\\ref\\{eq-energy\\}"
+    typst:
+      ensureTypstFileRegexMatches:
+        -
+          - "Equation~\\(#ref\\(<eq-energy>, supplement: none\\)\\)"
+          - "Eq\\.~\\(#ref\\(<eq-energy>, supplement: none\\)\\)"
+          - "prefix: \\(#ref\\(<eq-energy>, supplement: none\\)\\)"
+          - "Row: #link\\(<eq-row>\\)\\[Equation~\\(2\\)\\]"
+        - []
+    docx:
+      ensureDocxRegexMatches:
+        -
+          - "Equation.*\\(1\\)"
+---
+
+With `crossref: eq-ref-parens: true`, references to equations wrap the equation
+number in parentheses (<https://github.com/quarto-dev/quarto-cli/issues/2439>).
+LaTeX uses `\eqref`; Typst trims the parentheses from the numbering pattern in
+references, so they are added around a supplement-free `#ref`.
+
+$$
+E = mc^2
+$$ {#eq-energy}
+
+Default prefix: @eq-energy.
+
+Custom prefix: [Eq. @eq-energy].
+
+No prefix: -@eq-energy.
+
+A labeled row of a multi-row equation is referenced the same way:
+
+$$
+\begin{align}
+a &= b \label{eq-row} \\
+c &= d
+\end{align}
+$$
+
+Row: @eq-row.

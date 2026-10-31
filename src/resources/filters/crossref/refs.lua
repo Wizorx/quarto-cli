@@ -82,7 +82,9 @@ function resolveRefs()
               -- so we don't get the fallthrough else clause in latex when custom ref commands
               -- are in play
               if category == nil or category.custom_ref_command == nil then
-                ref:extend(pandoc.List({pandoc.RawInline('latex', '\\ref{' .. label .. '}')}))
+                -- \eqref (from amsmath) wraps the number in parentheses
+                local refCommand = (type == "eq" and eqRefParens()) and "eqref" or "ref"
+                ref:extend(pandoc.List({pandoc.RawInline('latex', '\\' .. refCommand .. '{' .. label .. '}')}))
               end
             elseif _quarto.format.isAsciiDocOutput() then
               ref = pandoc.List({pandoc.RawInline('asciidoc', '<<' .. label .. '>>')})
@@ -92,12 +94,25 @@ function resolveRefs()
               if #ref > 0 then
                 ref:insert(pandoc.RawInline('typst', '~'))
               end
-              ref:extend(refNumberOption(type, entry))
+              if eqRefParens() then
+                ref:insert(pandoc.RawInline('typst', '('))
+                ref:extend(refNumberOption(type, entry))
+                ref:insert(pandoc.RawInline('typst', ')'))
+              else
+                ref:extend(refNumberOption(type, entry))
+              end
               ref:insert(1, pandoc.RawInline('typst', '#link(<' .. label .. '>)['))
               ref:insert(pandoc.RawInline('typst', ']'))
             elseif _quarto.format.isTypstOutput() then
-              ref:insert(1, pandoc.RawInline('typst', '#ref(<' .. label .. '>, supplement: ['))
-              ref:insert(pandoc.RawInline('typst', '])'))
+              if type == "eq" and eqRefParens() then
+                -- typst trims the parentheses of the numbering pattern in refs,
+                -- so add them around a supplement-free ref instead
+                local open = #ref > 0 and '~(' or '('
+                ref:insert(pandoc.RawInline('typst', open .. '#ref(<' .. label .. '>, supplement: none))'))
+              else
+                ref:insert(1, pandoc.RawInline('typst', '#ref(<' .. label .. '>, supplement: ['))
+                ref:insert(pandoc.RawInline('typst', '])'))
+              end
             else
               if not resolve then
                 local refClasses = pandoc.List({"quarto-unresolved-ref"})
@@ -117,6 +132,10 @@ function resolveRefs()
                   ref:extend({pandoc.Space(), pandoc.Str("(")})
                   ref:extend(subrefNumber(entry.order))
                   ref:extend({pandoc.Str(")")})
+                elseif type == "eq" and eqRefParens() then
+                  ref:insert(pandoc.Str("("))
+                  ref:extend(refNumberOption(type, entry))
+                  ref:insert(pandoc.Str(")"))
                 else
                   ref:extend(refNumberOption(type, entry))
                 end
