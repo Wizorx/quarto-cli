@@ -1453,6 +1453,11 @@ kbd,
 .tippy-content > *:last-child {
   margin-bottom: 0;
 }
+.tippy-content > a.quarto-popup-goto {
+  display: block;
+  font-size: 0.875em;
+  text-align: right;
+}
 
 @if $code-block-border-left {
   // Align source code and callout text (not border) with main body text when there is room

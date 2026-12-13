@@ -350,7 +350,51 @@
       },
     };
 
-    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    // On touch screens the first tap on the link shows its popup instead of
+    // following it. Tapping the link again, or the "Go to" link added to the
+    // popup, follows it. Mouse and keyboard behave as before.
+    const tapToPreview = {
+      name: 'tapToPreview',
+      defaultValue: false,
+      fn(instance) {
+        if (!instance.props.tapToPreview) {
+          return {};
+        }
+        const ref = instance.reference;
+        let touched = false;
+        let wasVisible = false;
+        const onPointerDown = (event) => {
+          touched = event.pointerType === 'touch';
+          wasVisible = instance.state.isVisible;
+        };
+        const onClick = (event) => {
+          if (touched && !wasVisible) {
+            event.preventDefault();
+          }
+        };
+        ref.addEventListener('pointerdown', onPointerDown);
+        ref.addEventListener('click', onClick);
+        return {
+          onMount() {
+            const box = instance.popper.querySelector('.tippy-content');
+            if (!touched || !box || box.querySelector('.quarto-popup-goto')) {
+              return;
+            }
+            const link = window.document.createElement('a');
+            link.className = 'quarto-popup-goto';
+            link.href = ref.getAttribute('href');
+            link.textContent = 'Go to ' + ref.textContent.trim() + ' →';
+            box.appendChild(link);
+          },
+          onDestroy() {
+            ref.removeEventListener('pointerdown', onPointerDown);
+            ref.removeEventListener('click', onClick);
+          },
+        };
+      },
+    };
+
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn, tapPreview) {
       const config = {
         allowHTML: true,
         maxWidth: 500,
@@ -367,7 +411,8 @@
         interactiveBorder: 10,
         theme: '<%= tippyOptions.theme %>',
         placement: 'bottom-start',
-        plugins: [hideOnEscAndFocusOut],
+        plugins: [hideOnEscAndFocusOut, tapToPreview],
+        tapToPreview: !!tapPreview,
       };
       if (contentFn) {
         config.content = contentFn;
@@ -592,7 +637,7 @@
           });
         }
       }, function(instance) {
-      });
+      }, true);
     }
   
     <% } %>
